@@ -1,0 +1,213 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**
+          filters:
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 20
+                timeWindowSeconds: 60
+
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: userServiceCircuitBreaker
+                fallbackUri: forward:/fallback/user-service
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 100
+                timeWindowSeconds: 60
+
+        - id: driver-service
+          uri: lb://driver-service
+          predicates:
+            - Path=/api/drivers/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: driverServiceCircuitBreaker
+                fallbackUri: forward:/fallback/driver-service
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 100
+                timeWindowSeconds: 60
+
+        - id: location-service
+          uri: lb://location-service
+          predicates:
+            - Path=/api/locations/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: locationServiceCircuitBreaker
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 1000
+                timeWindowSeconds: 60
+
+        - id: ride-matching-service
+          uri: lb://ride-matching-service
+          predicates:
+            - Path=/api/rides/match/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: rideMatchingCircuitBreaker
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 50
+                timeWindowSeconds: 60
+
+        - id: trip-service
+          uri: lb://trip-service
+          predicates:
+            - Path=/api/trips/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: tripServiceCircuitBreaker
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 100
+                timeWindowSeconds: 60
+
+        - id: pricing-service
+          uri: lb://pricing-service
+          predicates:
+            - Path=/api/pricing/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: pricingServiceCircuitBreaker
+
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - AuthenticationFilter
+            - name: CircuitBreaker
+              args:
+                name: paymentServiceCircuitBreaker
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 50
+                timeWindowSeconds: 60
+
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - AuthenticationFilter
+
+        - id: rating-service
+          uri: lb://rating-service
+          predicates:
+            - Path=/api/ratings/**
+          filters:
+            - AuthenticationFilter
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 20
+                timeWindowSeconds: 60
+
+        - id: admin-service
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            - AuthenticationFilter
+            - name: RateLimitingFilter
+              args:
+                maxRequests: 200
+                timeWindowSeconds: 60
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 10s
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 5s
+        slow-call-rate-threshold: 50
+    instances:
+      userServiceCircuitBreaker:
+        base-config: default
+      driverServiceCircuitBreaker:
+        base-config: default
+      locationServiceCircuitBreaker:
+        base-config: default
+      rideMatchingCircuitBreaker:
+        base-config: default
+      tripServiceCircuitBreaker:
+        base-config: default
+      pricingServiceCircuitBreaker:
+        base-config: default
+      paymentServiceCircuitBreaker:
+        base-config: default
+
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
+
+jwt:
+  secret: ultraSecureSecretKeyThatIsAtLeast32CharactersLongForHS256Algorithm
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}

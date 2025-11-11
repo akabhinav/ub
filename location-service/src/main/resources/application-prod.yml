@@ -1,0 +1,73 @@
+# Production environment configuration
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: location-service
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://mongodb:27017}
+      database: uber_locations
+      auto-index-creation: false # Disable auto-index in production
+
+  redis:
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    ssl: true
+    timeout: 5000ms
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    producer:
+      acks: all # Require all replicas to acknowledge
+      retries: 5
+      properties:
+        enable.idempotence: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://eureka-server:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+logging:
+  level:
+    root: WARN
+    com.uber.location: INFO
+    org.springframework.data.mongodb: WARN
+    org.springframework.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+location:
+  cache:
+    ttl-minutes: 5
+  history:
+    default-limit: 100
+    max-limit: 1000
+  nearby:
+    default-radius-meters: 5000
+    max-radius-meters: 50000
+  cleanup:
+    enabled: true
+    cron: "0 0 2 * * ?"
+    retention-days: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true

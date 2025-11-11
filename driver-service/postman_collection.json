@@ -1,0 +1,430 @@
+{
+  "info": {
+    "name": "Driver Service API",
+    "description": "Complete API collection for Driver Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Driver Management",
+      "item": [
+        {
+          "name": "Register Driver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 12345,\n  \"licenseNumber\": \"DL123456789\",\n  \"licenseExpiry\": \"2026-12-31\",\n  \"vehicleType\": \"SEDAN\",\n  \"vehicleModel\": \"Toyota Camry\",\n  \"vehiclePlate\": \"ABC1234\",\n  \"vehicleYear\": 2022,\n  \"vehicleColor\": \"Silver\",\n  \"bankAccountInfo\": \"Bank: Chase, Account: 1234567890\",\n  \"documents\": [\n    {\n      \"documentType\": \"DRIVERS_LICENSE\",\n      \"documentUrl\": \"https://s3.amazonaws.com/uber-docs/license-123.jpg\"\n    },\n    {\n      \"documentType\": \"VEHICLE_REGISTRATION\",\n      \"documentUrl\": \"https://s3.amazonaws.com/uber-docs/registration-123.jpg\"\n    },\n    {\n      \"documentType\": \"INSURANCE\",\n      \"documentUrl\": \"https://s3.amazonaws.com/uber-docs/insurance-123.jpg\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers"]
+            }
+          }
+        },
+        {
+          "name": "Get Driver By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Driver Status to AVAILABLE",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Update Driver Status to BUSY",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BUSY\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Update Driver Status to OFFLINE",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OFFLINE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Location Tracking",
+      "item": [
+        {
+          "name": "Update Driver Location - San Francisco",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 37.7749,\n  \"longitude\": -122.4194\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/location",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "location"]
+            }
+          }
+        },
+        {
+          "name": "Update Driver Location - New York",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/location",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "location"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nearby Drivers",
+      "item": [
+        {
+          "name": "Find Nearby Drivers (POST) - All Types",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 37.7749,\n  \"longitude\": -122.4194,\n  \"radiusMeters\": 5000,\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/nearby",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "nearby"]
+            }
+          }
+        },
+        {
+          "name": "Find Nearby Drivers (POST) - SEDAN Only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 37.7749,\n  \"longitude\": -122.4194,\n  \"radiusMeters\": 5000,\n  \"vehicleType\": \"SEDAN\",\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/nearby",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "nearby"]
+            }
+          }
+        },
+        {
+          "name": "Find Nearby Drivers (GET) - Query Params",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/nearby?latitude=37.7749&longitude=-122.4194&radiusMeters=5000&vehicleType=SEDAN&limit=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "nearby"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "37.7749"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-122.4194"
+                },
+                {
+                  "key": "radiusMeters",
+                  "value": "5000"
+                },
+                {
+                  "key": "vehicleType",
+                  "value": "SEDAN"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Find Nearby Drivers - Large Radius",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 37.7749,\n  \"longitude\": -122.4194,\n  \"radiusMeters\": 10000,\n  \"limit\": 20\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/nearby",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "nearby"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verification",
+      "item": [
+        {
+          "name": "Verify Driver",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifiedBy\": 99999\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/1/verify",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Verify Document - Approve",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifiedBy\": 99999,\n  \"approved\": true,\n  \"rejectionReason\": null\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/documents/1/verify",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "documents", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Verify Document - Reject",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifiedBy\": 99999,\n  \"approved\": false,\n  \"rejectionReason\": \"Document image is blurry and unreadable\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/documents/1/verify",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "documents", "1", "verify"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics & Monitoring",
+      "item": [
+        {
+          "name": "Get Available Drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/available",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "available"]
+            }
+          }
+        },
+        {
+          "name": "Get Driver Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/statistics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "statistics"]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/api/drivers/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "drivers", "health"]
+            }
+          }
+        },
+        {
+          "name": "Actuator Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Actuator Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/actuator/metrics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["actuator", "metrics"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

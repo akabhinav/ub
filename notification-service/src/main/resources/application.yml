@@ -1,0 +1,118 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: notification-service
+
+  # MongoDB Configuration
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: uber_notifications
+      auto-index-creation: true
+
+  # Redis Configuration
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+    jedis:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+# Firebase Configuration
+firebase:
+  config:
+    path: ${FIREBASE_CONFIG_PATH:}  # Set path to Firebase service account JSON file
+  database:
+    url: ${FIREBASE_DATABASE_URL:https://uber-app.firebaseio.com}
+
+# WebSocket Configuration
+websocket:
+  allowed-origins: "*"
+  heartbeat:
+    interval: 10000  # 10 seconds
+    timeout: 60000   # 60 seconds
+
+# Notification Configuration
+notification:
+  cleanup:
+    days: 30  # Delete notifications older than 30 days
+  channels:
+    email:
+      enabled: true
+      from: noreply@uber.com
+    sms:
+      enabled: true
+      from: UBER
+    push:
+      enabled: true
+    in-app:
+      enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.uber.notification: DEBUG
+    org.springframework.web: INFO
+    org.springframework.data.mongodb: INFO
+    org.springframework.kafka: INFO
+    org.springframework.messaging: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Async Configuration
+spring.task.execution:
+  pool:
+    core-size: 5
+    max-size: 10
+    queue-capacity: 100
+  thread-name-prefix: notification-async-

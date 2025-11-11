@@ -1,0 +1,45 @@
+# Development environment configuration
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: location-service
+
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017
+      database: uber_locations_dev
+      auto-index-creation: true
+
+  redis:
+    host: localhost
+    port: 6379
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+eureka:
+  client:
+    enabled: false # Disable Eureka in dev mode
+    register-with-eureka: false
+    fetch-registry: false
+
+logging:
+  level:
+    root: INFO
+    com.uber.location: DEBUG
+    org.springframework.data.mongodb: DEBUG
+    org.springframework.kafka: DEBUG
+    org.springframework.web.socket: DEBUG
+
+location:
+  cache:
+    ttl-minutes: 1 # Shorter TTL for development
+  history:
+    default-limit: 50
+  nearby:
+    default-radius-meters: 10000
+  cleanup:
+    enabled: false # Disable cleanup in dev mode

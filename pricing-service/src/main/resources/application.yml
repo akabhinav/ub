@@ -1,0 +1,189 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: pricing-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/uber_pricing
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+        # Enable Hibernate Spatial
+        spatial:
+          connection_finder: org.hibernate.spatial.dialect.postgis.PostgisConnectionFinder
+    database-platform: org.hibernate.spatial.dialect.postgis.PostgisPG95Dialect
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: -1ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300000 # 5 minutes
+      cache-null-values: false
+      key-prefix: "pricing:"
+      use-key-prefix: true
+
+  # Jackson Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 30
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+    metadata-map:
+      zone: zone1
+      version: 1.0.0
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.uber.pricing: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.cache: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/pricing-service.log
+    max-size: 10MB
+    max-history: 30
+
+# Application Specific Configuration
+pricing:
+  surge:
+    # Surge calculation interval in milliseconds
+    calculation-interval: 60000 # 1 minute
+    # Surge expiration time in minutes
+    expiration-minutes: 5
+    # Maximum surge multiplier
+    max-multiplier: 5.0
+    # Minimum drivers to calculate surge
+    min-drivers-threshold: 3
+
+  fare:
+    # Default currency
+    default-currency: USD
+    # Estimate validity in minutes
+    estimate-validity-minutes: 5
+    # Price rounding scale
+    rounding-scale: 2
+
+  cache:
+    # Cache TTL for pricing rules (in seconds)
+    pricing-rules-ttl: 3600 # 1 hour
+    # Cache TTL for surge data (in seconds)
+    surge-ttl: 300 # 5 minutes
+
+# Redis Cache Names
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/uber_pricing
+    username: postgres
+    password: postgres
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+logging:
+  level:
+    com.uber.pricing: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:uber_pricing}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+
+logging:
+  level:
+    com.uber.pricing: INFO
+    org.hibernate.SQL: WARN
